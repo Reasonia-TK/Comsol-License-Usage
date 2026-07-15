@@ -1,0 +1,53 @@
+{
+  "name": "comsol-license-usage",
+  "version": "0.1.0",
+  "description": "COMSOL FlexNet license usage monitor and logger",
+  "type": "module",
+  "main": "electron/main.js",
+  "bin": {
+    "comsol-license-usage": "src/cli.js"
+  },
+  "scripts": {
+    "collect": "node src/cli.js collect",
+    "start": "node src/cli.js serve",
+    "app": "electron .",
+    "icon": "node scripts/makeIcon.mjs",
+    "dist": "node scripts/makeIcon.mjs && electron-builder --win",
+    "test": "node --test"
+  },
+  "build": {
+    "appId": "com.comsol-license-usage.app",
+    "productName": "COMSOL License Usage",
+    "files": [
+      "electron/**",
+      "src/**",
+      "public/**",
+      "build/icon.ico",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^43.0.0",
+    "electron-builder": "^26.15.3"
+  }
+}

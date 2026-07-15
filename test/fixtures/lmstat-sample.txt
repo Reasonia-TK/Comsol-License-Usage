@@ -1,0 +1,33 @@
+lmstat - Copyright (c) 1989-2026 Flexera. All Rights Reserved.
+Flexible License Manager status on Fri 7/3/2026 10:15
+
+License server status: 27000@licsrv
+    License file(s) on licsrv: C:\Program Files\COMSOL\license\license.dat:
+
+licsrv: license server UP (MASTER) v11.19.3
+
+Vendor daemon status (on licsrv):
+
+   MLM: UP v11.19.3
+
+Feature usage info:
+
+Users of COMSOL:  (Total of 4 licenses issued;  Total of 2 licenses in use)
+
+  "COMSOL" v6.200, vendor: MLM
+  floating license
+
+    alice workstation1 /dev/pts/0 (v6.200) (licsrv/27000 101), start Fri 7/3 9:12
+    bob workstation2 display (v6.200) (licsrv/27000 102), start Fri 7/3 9:20
+
+Users of CADIMPORT:  (Total of 1 licenses issued;  Total of 0 licenses in use)
+
+  "CADIMPORT" v6.200, vendor: MLM
+  floating license
+
+Users of CFD:  (Total of 2 licenses issued;  Total of 1 license in use)
+
+  "CFD" v6.200, vendor: MLM
+  floating license
+
+    carol cfd-host display (v6.200) (licsrv/27000 103), start Fri 7/3 10:02

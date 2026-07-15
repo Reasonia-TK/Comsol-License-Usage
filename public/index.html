@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ライセンス使用状況</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233160a8'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-size='17' font-weight='600' fill='%23fff'%3EL%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">L</div>
+        <div>
+          <div class="brand-title">ライセンス使用状況</div>
+          <div class="brand-sub mono" id="serverInfo">-</div>
+        </div>
+      </div>
+      <div class="header-center">
+        <select id="serverSelect" class="input server-select" aria-label="表示するサーバー">
+          <option value="all">すべてのサーバー</option>
+        </select>
+        <nav class="view-tabs" aria-label="表示モード">
+          <button id="tabCurrent" type="button" class="tab is-active">現在</button>
+          <button id="tabHistory" type="button" class="tab">履歴</button>
+        </nav>
+      </div>
+      <div class="header-right">
+        <label class="live-indicator" for="autoRefresh">
+          <input id="autoRefresh" type="checkbox" checked />
+          <span id="liveDot" class="live-dot is-live"></span>
+          自動更新 15s
+        </label>
+        <span class="updated-at mono" id="updatedAt">-</span>
+        <button id="themeToggle" type="button" class="icon-btn" aria-label="テーマ切り替え" title="テーマ切り替え">◐</button>
+        <button id="settingsButton" type="button" class="icon-btn" aria-label="設定" title="設定">⚙</button>
+        <button id="refreshButton" type="button" class="btn">更新</button>
+        <button id="collectButton" type="button" class="btn btn-primary">今すぐ取得</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div id="message" class="message" hidden></div>
+
+      <div id="viewCurrent">
+      <section class="kpi-grid" id="kpiCards" aria-label="現在の概要"></section>
+
+      <div class="main-grid">
+        <section class="panel table-panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              Feature 別 使用状況<span class="count" id="tableMeta">0 modules</span>
+            </div>
+            <div class="module-filter">
+              <label for="moduleSelect">表示モジュール</label>
+              <select id="moduleSelect" multiple size="3" aria-label="表示するモジュール（ライセンス）"></select>
+            </div>
+          </div>
+          <p class="panel-hint" style="padding: 6px 18px 0; margin: 0">
+            列見出しをクリックで並べ替え ・ ログ: <span id="logDir" class="mono">-</span>
+          </p>
+          <div class="table-wrap">
+            <table>
+              <colgroup>
+                <col class="col-name" />
+                <col class="col-util" />
+                <col class="col-used" />
+                <col class="col-users" />
+                <col class="col-spark" />
+              </colgroup>
+              <thead>
+                <tr id="tableHeadRow"></tr>
+              </thead>
+              <tbody id="featureRows">
+                <tr class="empty-row"><td colspan="5">まだデータがありません。</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="right-rail">
+          <section class="panel">
+            <div class="panel-header">
+              <div class="panel-title">総使用数の推移</div>
+              <div class="panel-hint mono" id="chartMeta">24h · peak -</div>
+            </div>
+            <div class="chart-body">
+              <svg id="chartSvg" class="chart-svg" viewBox="0 0 460 155" preserveAspectRatio="none"></svg>
+              <div class="chart-ticks" id="chartTicks"></div>
+            </div>
+            <div class="chart-legend" id="chartLegend"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div class="panel-title">逼迫アラート<span class="count mono" id="alertCount">0 件</span></div>
+            </div>
+            <div id="alertsBody"></div>
+          </section>
+
+          <section class="panel legend-panel">
+            <div class="legend-title">凡例</div>
+            <div class="legend-items">
+              <div class="item"><span class="swatch" style="background: var(--ok)"></span>通常 (&lt;75%)</div>
+              <div class="item"><span class="swatch" style="background: var(--warn)"></span>高負荷 (&ge;75%)</div>
+              <div class="item"><span class="swatch" style="background: var(--crit)"></span>逼迫 (&ge;90%)</div>
+              <div class="item"><span class="swatch" style="background: var(--idle)"></span>未使用</div>
+            </div>
+          </section>
+        </aside>
+      </div>
+      </div>
+
+      <div id="viewHistory" hidden>
+        <section class="panel hist-toolbar">
+          <div class="hist-range">
+            <label for="histFrom">期間</label>
+            <input id="histFrom" type="date" class="input" />
+            <span class="range-sep">〜</span>
+            <input id="histTo" type="date" class="input" />
+            <span class="hist-presets" id="histPresets">
+              <button type="button" class="btn btn-sm" data-days="0">今日</button>
+              <button type="button" class="btn btn-sm" data-days="6">7日</button>
+              <button type="button" class="btn btn-sm" data-days="29">30日</button>
+            </span>
+            <button id="histApply" type="button" class="btn btn-primary">表示</button>
+          </div>
+          <div class="hist-actions">
+            <label for="histUnit">集計単位</label>
+            <select id="histUnit" class="input">
+              <option value="day">日</option>
+              <option value="week">週</option>
+              <option value="month">月</option>
+            </select>
+            <button id="histExport" type="button" class="btn">CSVエクスポート</button>
+          </div>
+        </section>
+
+        <div id="histMessage" class="message" hidden></div>
+
+        <div class="main-grid">
+          <section class="panel table-panel">
+            <div class="panel-header">
+              <div class="panel-title">使用数の推移<span class="count mono" id="histChartMeta">-</span></div>
+              <div class="module-filter">
+                <label for="histModuleSelect">表示モジュール</label>
+                <select id="histModuleSelect" multiple size="3" aria-label="履歴チャートに表示するモジュール"></select>
+              </div>
+            </div>
+            <div class="chart-body chart-body-lg">
+              <svg id="histChartSvg" class="chart-svg" viewBox="0 0 760 240" preserveAspectRatio="none"></svg>
+              <div class="chart-ticks" id="histChartTicks"></div>
+            </div>
+            <div class="chart-legend" id="histChartLegend"></div>
+
+            <div class="panel-header panel-header-mid">
+              <div class="panel-title">集計<span class="count mono" id="histAggMeta">-</span></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>期間</th>
+                    <th class="num">サンプル</th>
+                    <th class="num">平均使用数</th>
+                    <th class="num">ピーク</th>
+                    <th class="num">平均使用率</th>
+                  </tr>
+                </thead>
+                <tbody id="histAggRows">
+                  <tr class="empty-row"><td colspan="5">期間を選択して「表示」を押してください。</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <aside class="right-rail">
+            <section class="panel">
+              <div class="panel-header">
+                <div class="panel-title">ユーザー別 概算利用時間<span class="count mono" id="histUserMeta">-</span></div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>利用者</th>
+                      <th class="num">時間 (h)</th>
+                      <th>主なモジュール</th>
+                    </tr>
+                  </thead>
+                  <tbody id="histUserRows">
+                    <tr class="empty-row"><td colspan="3">データがありません。</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="panel-hint hist-note">※ ポーリング間隔 × 出現回数による概算値です。</p>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </main>
+
+    <div id="settingsModal" class="modal-overlay" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <div class="modal-header">
+          <div class="panel-title" id="settingsTitle">設定</div>
+          <button id="settingsClose" type="button" class="icon-btn" aria-label="閉じる">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="field">
+            <label>ライセンスサーバー</label>
+            <div id="serverList" class="server-list"></div>
+            <button id="serverAdd" type="button" class="btn btn-sm">+ サーバーを追加</button>
+          </div>
+          <div class="field">
+            <label for="setLmutilPath">lmutil のパス</label>
+            <div class="field-row">
+              <input id="setLmutilPath" type="text" class="input" placeholder="lmutil" />
+              <button id="browseLmutil" type="button" class="btn btn-sm" hidden>参照…</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="setPollInterval">ポーリング間隔 (秒)</label>
+            <input id="setPollInterval" type="number" min="5" class="input" placeholder="60" />
+          </div>
+          <div class="field">
+            <label for="setLogDir">ログフォルダ</label>
+            <div class="field-row">
+              <input id="setLogDir" type="text" class="input" placeholder="data/logs" />
+              <button id="browseLogDir" type="button" class="btn btn-sm" hidden>参照…</button>
+            </div>
+          </div>
+          <label class="field field-check" for="setIncludeRaw">
+            <input id="setIncludeRaw" type="checkbox" />
+            lmstat の生出力もログに保存する
+          </label>
+          <label class="field field-check" for="setAutoStart" id="autoStartRow" hidden>
+            <input id="setAutoStart" type="checkbox" />
+            Windows ログイン時に自動起動する
+          </label>
+          <div id="settingsMessage" class="message" hidden></div>
+        </div>
+        <div class="modal-footer">
+          <button id="settingsCancel" type="button" class="btn">キャンセル</button>
+          <button id="settingsSave" type="button" class="btn btn-primary">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
