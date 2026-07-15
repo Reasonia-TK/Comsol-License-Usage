@@ -137,3 +137,16 @@ CLI モードの既定ログフォルダ `data/` は `.gitignore` 対象です�
 ```powershell
 npm.cmd test
 ```
+
+## .env.example
+
+```powershell
+COMSOL_LICENSE=27000@license-server
+LMUTIL_PATH=lmutil
+POLL_INTERVAL_SECONDS=60
+PORT=3100
+HOST=127.0.0.1
+LOG_DIR=data/logs
+# 例: COMSOL系と主要モジュールだけに絞る場合
+# FEATURE_FILTER=^(COMSOL|CADIMPORT|CFD)$
+```
