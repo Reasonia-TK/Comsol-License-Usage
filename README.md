@@ -150,3 +150,7 @@ LOG_DIR=data/logs
 # 例: COMSOL系と主要モジュールだけに絞る場合
 # FEATURE_FILTER=^(COMSOL|CADIMPORT|CFD)$
 ```
+
+## ライセンス
+
+このプロジェクトはMITライセンスで公開されています。詳細は[LICENSE](LICENSE)を参照してください。
